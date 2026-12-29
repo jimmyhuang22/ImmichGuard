@@ -1,6 +1,6 @@
 # Changes
 
-## 1.3.0-rc.4 (unreleased)
+## 1.3.0-rc.4 · First public preview
 
 English and Chinese guides now walk through one duplicate pair using a screenshot from a synthetic library. The [first public preview](RELEASE.md) includes an architecture diagram, a project icon and issue forms for bug reports and feature requests. No changes to runtime behavior.
 
