@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a problem with setup, the gateway, a duplicate group or a restore.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If a file is missing, keep the trash intact.** Pause other writers, preserve the ledger, hold and rescue directories, and read OPERATIONS.md before retrying. Check when the trash expires.
+
+        This report will be public. Report security issues privately as described in SECURITY.md.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the problem occur?
+      options:
+        - Installation or startup
+        - Login or gateway
+        - Resolving duplicates
+        - Library rescan
+        - Verification or restore
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: ImmichGuard and Immich versions
+      description: Include both version numbers and the client you used.
+      placeholder: "Guard 1.3.0-rc.4, Immich 4.0.0, web"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Describe the outcome you expected and what you saw instead. Include an HTTP status if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use made-up filenames. If repeating the action could lose data, describe the original steps from memory.
+    validations:
+      required: true
+  - type: input
+    id: phase
+    attributes:
+      label: Job status
+      description: If available, copy only the phase from ig jobs. Omit IDs, timestamps and file paths.
+      placeholder: "done, review, or no job"
+  - type: textarea
+    id: environment
+    attributes:
+      label: System and storage
+      description: OS, CPU architecture, Compose version, filesystem type and whether a separate rescue disk is mounted. Omit hostnames and paths.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed private photos, paths, account details, keys, cookies, raw logs and configuration files.
+          required: true

@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a change to how ImmichGuard handles an external library.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional filenames. Leave out photos, real paths, logs, credentials and personal details.
+        For a security concern, see SECURITY.md instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe one task and where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should happen?
+      description: A small example helps. Which files should stay in place, move or be recoverable?
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: What should Guard leave alone?
+      description: Mention any permission, storage or recovery constraints that matter for this use case.

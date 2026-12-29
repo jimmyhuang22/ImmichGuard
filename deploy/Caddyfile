@@ -1,0 +1,128 @@
+{
+ admin off
+ auto_https off
+}
+:8742 {
+ @read method GET HEAD
+ @guard {
+  method POST
+  path /api/duplicates/resolve /api/trash/empty /api/trash/restore/assets
+ }
+ @remove {
+  method DELETE
+  path /api/assets
+ }
+ @ordinary {
+  method POST
+  path /api/assets/jobs /api/libraries/*/scan /api/assets/bulk-upload-check /api/sync/stream /api/sync/ack /api/auth/login /api/auth/logout /api/auth/code /api/auth/exchange /api/auth/validateToken /api/socket.io/* /api/search/metadata /api/assets /api/albums
+ }
+ # Only explicit method/path pairs. Immich still authenticates the user
+ # and enforces its own administrator and resource permissions.
+ @setup {
+  method POST
+  path /api/system-metadata/admin-onboarding /api/admin/config/storage-template/preview
+ }
+ @saveSettings {
+  method PUT
+  path /api/admin/config /api/users/me/onboarding
+ }
+ @profile {
+  method PATCH PUT
+  path /api/users/me /api/users/me/preferences
+ }
+ @interactive {
+  method POST
+  path /api/auth/change-password /api/search/statistics /api/search/random /api/search/large-assets /api/search/smart /api/download/info /api/download/archive /api/uploads /api/tags /api/tags/assets/search /api/stacks /api/libraries
+ }
+ @appendUpload {
+  method PATCH
+  path_regexp ^/api/uploads/[0-9a-f-]{36}$
+ }
+ @uploadSidecar {
+  method PUT
+  path_regexp ^/api/uploads/[0-9a-f-]{36}/sidecar$
+ }
+ @uploadOptions {
+  method OPTIONS
+  path /api/uploads
+ }
+ @cancelUpload {
+  method DELETE
+  path_regexp ^/api/uploads/[0-9a-f-]{36}$
+ }
+ @organize {
+  method PUT
+  path /api/albums/assets /api/tags /api/tags/assets
+ }
+ @tagMembership {
+  method PUT DELETE
+  path_regexp ^/api/tags/[0-9a-f-]{36}/assets$
+ }
+ @collection {
+  method PATCH PUT DELETE
+  path_regexp ^/api/(tags|stacks)/[0-9a-f-]{36}$
+ }
+ @detach {
+  method DELETE
+  path_regexp ^/api/(tags/assets|stacks|stacks/[0-9a-f-]{36}/assets/[0-9a-f-]{36}|assets/[0-9a-f-]{36}/video/stream/[0-9a-f-]{36})$
+ }
+ @validateLibrary {
+  method POST
+  path_regexp ^/api/libraries/[0-9a-f-]{36}/validate$
+ }
+ @edit {
+  method PUT PATCH
+  path_regexp ^/api/(assets(/[0-9a-f-]{36}(/edits|/metadata)?)?|albums/[0-9a-f-]{36}/assets)$
+ }
+ @album {
+  method PATCH DELETE
+  path_regexp ^/api/albums/[0-9a-f-]{36}(/assets)?$
+ }
+ @keyCreate {
+  method POST
+  path /api/api-keys
+ }
+ @keyRevoke {
+  method DELETE
+  path_regexp ^/api/api-keys/[0-9a-f-]{36}$
+ }
+ @ack {
+  method DELETE
+  path /api/sync/ack
+ }
+ route {
+  request_header -X-Authentik-*
+  request_header -X-Forwarded-*
+  request_header -X-Real-IP
+  request_header -Forwarded
+  request_header -Remote-*
+  request_header -X-WebAuth-User
+  reverse_proxy @guard 127.0.0.1:8741 {
+   request_buffers 1048577
+  }
+  reverse_proxy @remove 127.0.0.1:8741 {
+   request_buffers 1048577
+  }
+  reverse_proxy @read 127.0.0.1:2283
+  reverse_proxy @ordinary 127.0.0.1:2283
+  reverse_proxy @setup 127.0.0.1:2283
+  reverse_proxy @saveSettings 127.0.0.1:2283
+  reverse_proxy @profile 127.0.0.1:2283
+  reverse_proxy @interactive 127.0.0.1:2283
+  reverse_proxy @appendUpload 127.0.0.1:2283
+  reverse_proxy @uploadSidecar 127.0.0.1:2283
+  reverse_proxy @uploadOptions 127.0.0.1:2283
+  reverse_proxy @cancelUpload 127.0.0.1:2283
+  reverse_proxy @organize 127.0.0.1:2283
+  reverse_proxy @tagMembership 127.0.0.1:2283
+  reverse_proxy @collection 127.0.0.1:2283
+  reverse_proxy @detach 127.0.0.1:2283
+  reverse_proxy @validateLibrary 127.0.0.1:2283
+  reverse_proxy @edit 127.0.0.1:2283
+  reverse_proxy @album 127.0.0.1:2283
+  reverse_proxy @keyCreate 127.0.0.1:2283
+  reverse_proxy @keyRevoke 127.0.0.1:2283
+  reverse_proxy @ack 127.0.0.1:2283
+  respond 403
+ }
+}

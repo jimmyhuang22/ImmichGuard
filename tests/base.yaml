@@ -1,0 +1,6 @@
+# Configuration rendering only. No real media or secrets.
+services:
+  immich-server:
+    image: example.invalid/fixture:offline
+    ports: ["2283:2283"]
+    volumes: ["/srv/uploads:/data"]

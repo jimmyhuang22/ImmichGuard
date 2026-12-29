@@ -1,0 +1,54 @@
+# Merge with an Immich stack whose service is named immich-server. No direct API port.
+services:
+  immich-server:
+    environment:
+      IMMICH_HOST: 127.0.0.1
+    ports: !override
+      - "127.0.0.1:${GUARD_PORT:-2283}:8742"
+    volumes:
+      - type: bind
+        source: ${GUARD_STORE:?}/${GUARD_FOLDER:?}
+        target: ${GUARD_PREFIX:?}
+        read_only: true
+        bind: {create_host_path: false}
+  guard:
+    image: ${GUARD_IMAGE:?}
+    pull_policy: never
+    platform: linux/amd64
+    network_mode: service:immich-server
+    user: "${GUARD_UID:-65432}:${GUARD_UID:-65432}"
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    tmpfs: ["/tmp:mode=0700,uid=${GUARD_UID:-65432},gid=${GUARD_UID:-65432}"]
+    environment:
+      PREFIX: ${GUARD_PREFIX:?}
+      GUARD_FOLDER: ${GUARD_FOLDER:?}
+      GUARD_INGEST: "off"
+      GUARD_DB_HOST: ${GUARD_DB_HOST:-database}
+      GUARD_DB_PORT: "${GUARD_DB_PORT:-5432}"
+      GUARD_DB_NAME: ${GUARD_DB_NAME:-immich}
+      GUARD_DB_USER: ${GUARD_DB_USER:-guard_links}
+    volumes:
+      - {type: bind, source: "${GUARD_STORE:?}", target: /store, bind: {create_host_path: false}}
+      - {type: bind, source: "${GUARD_STATE:?}", target: /state, bind: {create_host_path: false}}
+      - {type: bind, source: "${GUARD_RESCUE:?}", target: /rescue, bind: {create_host_path: false}}
+      - {type: bind, source: "${GUARD_KEYS:?}", target: /keys, read_only: true, bind: {create_host_path: false}}
+  guard-edge:
+    image: ${GUARD_EDGE_IMAGE:?}
+    pull_policy: never
+    network_mode: service:immich-server
+    read_only: true
+    user: "65532:65532"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    # The stock Caddy executable carries this file capability.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/data:uid=65532","/config:uid=65532"]
+    volumes:
+      - {type: bind, source: "${GUARD_CONFIG:?}/Caddyfile", target: /etc/caddy/Caddyfile, read_only: true, bind: {create_host_path: false}}

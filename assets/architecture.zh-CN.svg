@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="474" viewBox="0 0 1000 474" role="img" aria-labelledby="architecture.zh-CN-title architecture.zh-CN-desc">
+  <title id="architecture.zh-CN-title">ImmichGuard 如何处理一组重复照片</title>
+  <desc id="architecture.zh-CN-desc">网关把合并请求交给 Guard。Guard 先保存救援副本，向 Immich 提交并核实结果，再把舍弃的文件移出图库。</desc>
+  <defs>
+    <marker id="arrow" orient="auto" markerWidth="9" markerHeight="9" refX="8" refY="4" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4 0 8Z" fill="#4f5d75"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="474" rx="10" fill="#faf9f6"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <rect x="370" y="320" width="606" height="142" rx="9" fill="#e6eeec" stroke="#a5bdb9" stroke-width="1.5"/>
+    <path d="M155 121V69Q155 61 163 61H837Q845 61 845 69V121" fill="none" stroke="#4f5d75" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <text x="500" y="45" font-size="18" font-weight="400" fill="#4f5d75">浏览等允许直接转发的请求</text>
+    <rect x="37" y="122" width="236" height="90" rx="9" fill="#fff" stroke="#bfc0c0" stroke-width="1.5"/>
+    <text x="155" y="160" font-size="23" font-weight="700" fill="#263442">Caddy</text>
+    <text x="155" y="188" font-size="17" font-weight="400" fill="#4f5d75">接收 HTTPS 代理转发</text>
+    <rect x="382" y="122" width="236" height="90" rx="9" fill="#103e46" stroke="#103e46" stroke-width="1.5"/>
+    <text x="500" y="160" font-size="23" font-weight="700" fill="#faf9f6">ImmichGuard</text>
+    <text x="500" y="188" font-size="17" font-weight="400" fill="#9de7df">核对文件并记录作业</text>
+    <rect x="727" y="122" width="236" height="90" rx="9" fill="#fff" stroke="#bfc0c0" stroke-width="1.5"/>
+    <text x="845" y="160" font-size="23" font-weight="700" fill="#263442">Immich</text>
+    <text x="845" y="188" font-size="17" font-weight="400" fill="#4f5d75">接口与图库扫描</text>
+    <path d="M273 172H381" fill="none" stroke="#4f5d75" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="327" y="155" font-size="16" font-weight="400" fill="#4f5d75">合并请求</text>
+    <path d="M618 172H726" fill="none" stroke="#4f5d75" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="672" y="155" font-size="16" font-weight="400" fill="#4f5d75">提交合并</text>
+    <path d="M440 212V252Q440 260 432 260H163Q155 260 155 268V338" fill="none" stroke="#4f5d75" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="292" y="245" font-size="18" font-weight="700" fill="#a34f28">1   先备份两份文件</text>
+    <path d="M530 212V338" fill="none" stroke="#4f5d75" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="657" y="270" font-size="17" font-weight="700" fill="#a34f28">2   移走舍弃的文件</text>
+    <text x="657" y="294" font-size="16" font-weight="400" fill="#4f5d75">仅在核实成功后</text>
+    <path d="M845 212V338" fill="none" stroke="#4f5d75" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <text x="903" y="278" font-size="17" font-weight="400" fill="#4f5d75">只读</text>
+    <rect x="37" y="339" width="236" height="90" rx="9" fill="#fff" stroke="#bfc0c0" stroke-width="1.5"/>
+    <text x="155" y="377" font-size="23" font-weight="700" fill="#263442">救援副本</text>
+    <text x="155" y="405" font-size="17" font-weight="400" fill="#4f5d75">独立文件系统</text>
+    <rect x="412" y="339" width="236" height="90" rx="9" fill="#fff" stroke="#bfc0c0" stroke-width="1.5"/>
+    <text x="530" y="377" font-size="23" font-weight="700" fill="#263442">hold/</text>
+    <text x="530" y="405" font-size="17" font-weight="400" fill="#4f5d75">位于扫描范围外</text>
+    <rect x="727" y="339" width="236" height="90" rx="9" fill="#fff" stroke="#bfc0c0" stroke-width="1.5"/>
+    <text x="845" y="377" font-size="23" font-weight="700" fill="#263442">Photos/</text>
+    <text x="845" y="405" font-size="17" font-weight="400" fill="#4f5d75">外部图库</text>
+    <text x="674" y="451" font-size="15" font-weight="400" fill="#4f5d75">同一挂载点</text>
+  </g>
+</svg>

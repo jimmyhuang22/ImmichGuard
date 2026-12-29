@@ -1,0 +1,7 @@
+# Security and privacy
+
+This candidate assumes a single trusted owner, a trusted administrator and exclusive write access during resolutions and recovery. Guard can move files. Anyone able to change the mounted storage, Docker configuration or trusted credentials can undermine those checks. Keep the storage parent dedicated to this gallery and quarantine, with no unrelated private data. Restrict the gateway to a trusted HTTPS entry point. Do not expose the internal API, database, Docker socket or Guard HTTP listener.
+
+The gateway only mediates explicit supported requests. It cannot prevent internal scheduled deletion, independent filesystem changes or access through another entry point. A pending job needs human attention before trash expiry. Test read access after recovery and back up outside the host.
+
+For a suspected security problem, contact the maintainer privately through the distribution channel. Avoid public exploit details, secrets, personal images and unredacted logs. Revoke credentials that may have been exposed. No public reporting address is configured in this source snapshot.
