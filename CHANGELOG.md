@@ -1,8 +1,20 @@
 # Changes
 
-## 1.3.0-rc.4 · First public preview
+## 1.3.0-rc.7
 
-English and Chinese guides now walk through one duplicate pair using a screenshot from a synthetic library. The [first public preview](RELEASE.md) includes an architecture diagram, a project icon and issue forms for bug reports and feature requests. No changes to runtime behavior.
+The standalone installer now selects the image built from this source archive. The export check rejects mismatched image tags. This preview includes the two local candidates below. [Release notes](RELEASE.md)
+
+## 1.3.0-rc.6
+
+Optional ingest can carry the source modification time through staging and retries. Guard records missing timestamps and disagreements with the indexed date. It does not rewrite EXIF or retime existing files.
+
+## 1.3.0-rc.5
+
+Guard now skips redundant SHA-1 work when verifying rescue copies, XMP and quarantined files. It still checks each original against Immich and reads back each copy for SHA-256 verification. No ledger migration is needed.
+
+## 1.3.0-rc.4
+
+English and Chinese guides now walk through one duplicate pair using a screenshot from a synthetic library. The first public preview includes an architecture diagram, a project icon and issue forms for bug reports and feature requests. No changes to runtime behavior.
 
 ## 1.3.0-rc.3
 

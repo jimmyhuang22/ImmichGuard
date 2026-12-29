@@ -4,6 +4,10 @@ Use an initialized Immich copy with an existing administrator. Initial administr
 
 This overlay is for a new Guard installation alongside an existing **test copy** of Immich. Never point a test instance at live originals, a live database or a live backup destination. Build the local image with the commands in [README](README.md). The host needs Linux AMD64, a local POSIX filesystem with atomic no-replace rename and ACLs, and a Compose CLI supporting `!override`.
 
+## Check the image version
+
+Run `python3 -IB tests/config.py` in the extracted directory before building. The image in `deploy/standalone.env.example` must match `VERSION`. Setup copies that value into the stack’s `guard.env`. Replacing the source directory alone will not update an existing installation. Keep your current image, configuration and verified backups until you have tested recovery on a copy. Never repeat first-install initialization on an existing ledger.
+
 ## Guided install
 
 After the [build and smoke test](README.md), place the extracted project at `/opt/immichguard` or adjust the helper path below. Then use the helper for an **already running test copy** with a single standard Compose file, a sibling .env, an immich-server service and a local Docker daemon. Keep the same Compose project name and working directory. Review the code and trust the entire local stack before running as administrator. Do not use a remote Docker context or elevated access to untrusted projects.

@@ -1,8 +1,10 @@
-# ImmichGuard v1.3.0-rc.4 · First public preview
+# ImmichGuard v1.3.0-rc.7 · What changed since rc.4
 
 [简体中文](RELEASE.zh-CN.md) · [Installation](INSTALL.md) · [Recovery](OPERATIONS.md)
 
-If you have ever picked the same keeper twice after rescanning an external library, this preview is for you. With a read-only mount, Immich can remove a duplicate from the timeline while the file stays in the folder. A scan can then bring it back.
+Setup now uses the image you just built. Before installing, run `python3 -IB tests/config.py` from the extracted directory. For an existing installation, review the image in `guard.env` and keep the previous image for rollback. Never run first-install initialization again.
+
+If you use the optional ingest interface, Guard can preserve a supplied source modification time across retries. Missing or conflicting dates are recorded for review. This does not change EXIF or repair older imports. Standalone users can leave ingest off.
 
 Choose the keeper in Immich’s **Utilities → Duplicates** as usual. Guard saves both files and supported XMP sidecars to a separate filesystem, submits your choice to Immich, then checks the result. Only then does it move the discarded file to a folder outside the scan path.
 
@@ -12,7 +14,7 @@ Choose the keeper in Immich’s **Utilities → Duplicates** as usual. Guard sav
 
 The standalone setup is for one trusted owner, one local external gallery and a separate rescue filesystem. It uses Docker Compose on Linux AMD64. The reference setup used Ubuntu 24.04 and Immich 4.0.0. This is an independent project. No Immich source or schema changes are required.
 
-This preview ships as MIT-licensed source. Build the image locally. If you tested rc.3, this revision updates the documentation and project materials. It introduces no runtime changes or ledger migration.
+Guard checks each original against Immich once. Later checks of the files and rescue copies still read the full contents and verify SHA-256. Skipping the unused SHA-1 calculation saves CPU time on large files. The default limit remains one CPU and 256 MiB. No ledger migration is required.
 
 ## A first test
 

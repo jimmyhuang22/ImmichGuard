@@ -75,7 +75,7 @@ def add_files(a,drop,files):
         require(st.st_size==(a['exif'] or {}).get('fileSizeInByte'))
     files.append(dict(name=n,sha=digest256,drop=drop,media=True,mtime=p.stat().st_mtime_ns))
     x=gallery(n+'.xmp')
-    if exists(x):files.append(dict(name=n+'.xmp',sha=digest(x)[0],drop=drop,media=False,mtime=x.stat().st_mtime_ns))
+    if exists(x):files.append(dict(name=n+'.xmp',sha=sha256_file(x),drop=drop,media=False,mtime=x.stat().st_mtime_ns))
 
 
 def check_metadata(items):
@@ -149,10 +149,10 @@ def verify_files(j,p,moving=False):
     names={f['name'] for f in p['files']}
     for f in p['files']:
         h=f['sha'];src=gallery(f['name']);dst=HOLD/j/f.get('slot',h)
-        require(digest(b/h)[0]==h)
+        require(sha256_file(b/h)==h)
         if f['media'] and f['name']+'.xmp' not in names:require(not exists(gallery(f['name']+'.xmp')))
-        if exists(src):require(digest(src)[0]==h and (not f['drop'] or not exists(dst)))
-        else:require(moving and f['drop'] and digest(dst)[0]==h)
+        if exists(src):require(sha256_file(src)==h and (not f['drop'] or not exists(dst)))
+        else:require(moving and f['drop'] and sha256_file(dst)==h)
 
 def finish(c,h,j,p,moving=False):
     verify_files(j,p,moving)
@@ -172,9 +172,9 @@ def finish(c,h,j,p,moving=False):
         if not f['drop']:continue
         src=gallery(f['name']);dst=folder/f.get('slot',f['sha'])
         if exists(src):
-            require(digest(src)[0]==f['sha'])
+            require(sha256_file(src)==f['sha'])
             move(src,dst)
-        require(digest(dst)[0]==f['sha'])
+        require(sha256_file(dst)==f['sha'])
     with c:mark(c,j,'done')
 
 @contextmanager

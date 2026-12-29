@@ -16,6 +16,8 @@ doc = json.loads(subprocess.check_output([
     '-f','tests/base.yaml','-f','deploy/standalone.yaml','config','--format','json'],
     cwd=root, env=env))
 check(doc)
+assert float(doc['services']['guard']['cpus']) == 1.0
+assert int(doc['services']['guard']['mem_limit']) == 256 * 1024**2
 services = doc['services']
 assert services['guard']['image'] == 'local/immich-guard:'+(root/'VERSION').read_text().strip()
 assert services['guard-edge']['cap_add'] == ['NET_BIND_SERVICE']

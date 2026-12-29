@@ -44,13 +44,14 @@ def reconcile_move(c,item,proof):
         require(not exists(Path('/store/incoming')/proof['tmp']))
         st=p.lstat()
         require([st.st_dev,st.st_ino]==proof['inode'] and digest(p)[0]==h)
+        require('mtime_ns' not in proof or st.st_mtime_ns==proof['mtime_ns'])
         require(not c.execute('select 1 from locks where path=? or sha=?',(item.name,h)).fetchone())
         rows=c.execute('select identity,path,sha from sources where identity=? or path=?',(identity,item.name)).fetchall()
         require(rows in ([],[(identity,item.name,h)]))
         store.sync(p.parent)
         if not rows:c.execute('insert into sources values(?,?,?)',(identity,item.name,h))
 
-def advance(c,path,items,receipt,cut=lambda name:None,indexed=None):
+def advance(c,path,items,receipt,cut=lambda name:None,indexed=None,dates=None):
     """No network on replay. receipt returns None unless private native proof exists."""
     task=read(path)
     require(task['manifest']==manifest(items))
@@ -64,9 +65,18 @@ def advance(c,path,items,receipt,cut=lambda name:None,indexed=None):
             records=receipt()
             require(records is not None and sorted(records)==task['needed'])
             for n in task['needed']:
-                src,h=records[n]
+                pair=records[n]
+                src,h=pair[:2]
+                stamp=pair[2] if len(pair)==3 else None
+                require(len(pair) in (2,3))
+                require(stamp is None or (type(stamp) is int and 0<stamp<2**63))
+                before=src.lstat()
                 require(digest(src)[0]==h)
-                task['files'][str(n)]={'src':str(src),'sha':h,'tmp':uuid4().hex}
+                rec={'src':str(src),'sha':h,'tmp':uuid4().hex}
+                if stamp is not None:
+                    require(before.st_mtime_ns==stamp and before.st_ctime_ns==src.lstat().st_ctime_ns)
+                    rec['mtime_ns']=stamp
+                task['files'][str(n)]=rec
             persist('staged')
             cut('staged')
         for n,item in enumerate(items,1):
@@ -84,8 +94,13 @@ def advance(c,path,items,receipt,cut=lambda name:None,indexed=None):
                 if len(task['files'])==1:cut('published')
                 continue
             require(state=='fetch')
-            store.write_verified(tmp,h,src=Path(rec['src']))
-            st=tmp.stat()
+            stamp=rec.get('mtime_ns')
+            source=Path(rec['src'])
+            if stamp is not None and not exists(tmp):
+                require(source.lstat().st_mtime_ns==stamp)
+            store.write_verified(tmp,h,src=source,mtime=stamp)
+            st=tmp.lstat()
+            require(stamp is None or st.st_mtime_ns==stamp)
             rec['inode']=[st.st_dev,st.st_ino]
             persist('prepared')
             cut('prepared')
@@ -108,6 +123,23 @@ def advance(c,path,items,receipt,cut=lambda name:None,indexed=None):
             if indexed is None and 'present' in seen:return persist('index_pending')
             for i,(s,h) in zip(items,final):
                 if s=='present' and indexed.get(i.name)!=h:return persist('index_pending')
+            # Metadata can override mtime. Record conflicts without rewriting
+            # EXIF, blocking a completed download, or modifying a prior receipt.
+            issues={}
+            for n,(item,(state,_)) in enumerate(zip(items,final),1):
+                if state!='present':continue
+                rec=task['files'].get(str(n))
+                if rec is None:continue
+                stamp=rec.get('mtime_ns')
+                if stamp is None:
+                    issues[str(n)]='missing-source'
+                elif store.gallery(item.name).lstat().st_mtime_ns!=stamp:
+                    issues[str(n)]='file-conflict'
+                elif dates is None or item.name not in dates:
+                    issues[str(n)]='unverified-index'
+                elif any(abs(instant-stamp)>2_000_000 for instant in dates[item.name]):
+                    issues[str(n)]='index-conflict'
+            if issues:task['date_issues']=issues
             cut('ack')
             return persist('done')
     except (store.Conflict,FileNotFoundError,ValueError,KeyError):

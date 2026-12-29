@@ -71,18 +71,26 @@ def gallery(name):
     return p
 
 def digest(p,out=None):
+    return _hash_file(p,out,True)
+
+def sha256_file(p,out=None):
+    # Only the initial Immich media checksum comparison needs SHA-1.
+    return _hash_file(p,out,False)[0]
+
+def _hash_file(p,out,include_sha1):
     s=p.lstat()
     require(stat.S_ISREG(s.st_mode) and s.st_nlink==1)
     h=hashlib.sha256()
-    old=hashlib.sha1()
+    old=hashlib.sha1() if include_sha1 else None
     with os.fdopen(os.open(p,os.O_RDONLY|os.O_NOFOLLOW),'rb') as f:
         require(os.path.samestat(s,os.fstat(f.fileno())))
         while b:=f.read(524288):
-            h.update(b);old.update(b)
+            h.update(b)
+            if old is not None:old.update(b)
             if out:out.write(b)
     end=p.lstat()
     require(os.path.samestat(s,end) and s.st_ctime_ns==end.st_ctime_ns)
-    return h.hexdigest(),base64.b64encode(old.digest()).decode()
+    return h.hexdigest(),(base64.b64encode(old.digest()).decode() if old is not None else None)
 
 def move(a,b):
     libc=ctypes.CDLL(None,use_errno=True)
@@ -97,14 +105,14 @@ def write_verified(p,h,src=None,content=None,mtime=None):
             require(tmp.is_file() and not tmp.is_symlink())
             tmp.unlink()
         with tmp.open('xb') as f:
-            if src:require(digest(src,f)[0]==h)
+            if src:require(sha256_file(src,f)==h)
             else:f.write(content)
             f.flush()
             if mtime is not None:os.utime(f.fileno(),ns=(mtime,mtime))
             os.fsync(f.fileno())
-        require(digest(tmp)[0]==h)
+        require(sha256_file(tmp)==h)
         move(tmp,p)
-    require(digest(p)[0]==h)
+    require(sha256_file(p)==h)
 
 def layout_check(ok, reason):
     if not ok:raise Conflict(reason)

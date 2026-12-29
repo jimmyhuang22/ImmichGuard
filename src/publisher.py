@@ -11,7 +11,7 @@ if store.INGEST and not (0<SERVICE_UID<2**31 and 0<COLLECTOR_UID<2**31 and SERVI
     raise ValueError('invalid process identities')
 from protocol import ROUTES, SOCKET, LIMIT, work_id, validate
 
-def verify_index(group,ids):
+def verify_index(group,ids,dates):
     """Only trusted API readback can turn a present item into an acknowledgement."""
     evidence={}
     libraries=json.loads(Path('/keys/libraries.json').read_text())
@@ -26,6 +26,15 @@ def verify_index(group,ids):
         files=[]
         guard.add_files(row,False,files)
         evidence[i.name]=files[0]['sha']
+        from datetime import datetime
+        try:
+            fields=[row.get('fileCreatedAt'),row.get('fileModifiedAt'),
+                    (row.get('exif') or {}).get('dateTimeOriginal')]
+            instants=[datetime.fromisoformat(value.replace('Z','+00:00')) for value in fields if value]
+            if all(fields) and all(v.tzinfo for v in instants):
+                dates[i.name]=[round(v.timestamp()*1_000_000_000) for v in instants]
+        except (ValueError,AttributeError,OverflowError):
+            pass
     return evidence
 
 def serve(entry,request):
@@ -44,11 +53,12 @@ def serve(entry,request):
             require(rec['file']==f'{site}/{work}/sealed/{n}')
             require(re.fullmatch('[0-9a-f]{64}',rec['sha']))
     with guard.writer(),closing(store.connect()) as c:
+        dates={}
         resolver.parents(group)
         if request.get('resolve') is True:
-            evidence=verify_index(group,resolver.resolve(c,group))
-        else:evidence=verify_index(group,request['indexed']) if 'indexed' in request else None
-        ans=receipt.process(c,group,records,evidence)
+            evidence=verify_index(group,resolver.resolve(c,group),dates)
+        else:evidence=verify_index(group,request['indexed'],dates) if 'indexed' in request else None
+        ans=receipt.process(c,group,records,evidence,dates=dates)
         if ans['phase']=='index_pending':
             ans['present']=[i.name for i in group if store.protect(c,store.key(i.key),i.name)=='present']
         if ans['phase']=='done':resolver.remember(group)

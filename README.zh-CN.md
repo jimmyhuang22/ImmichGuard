@@ -2,7 +2,7 @@
 <h1 align="center">ImmichGuard</h1>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4">下载</a> · <a href="INSTALL.md">安装</a> · <a href="OPERATIONS.md">恢复</a>
+  <a href="README.md">English</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.7">下载</a> · <a href="INSTALL.md">安装</a> · <a href="OPERATIONS.md">恢复</a>
 </p>
 
 **ImmichGuard 用于只读挂载的 Immich 外部图库，防止合并时删掉的重复照片在重新扫描后又回到图库。**
@@ -10,6 +10,8 @@
 只读挂载时，Immich 没有权限删除硬盘上的文件。即使清空回收站，副本仍在原来的文件夹里，下次扫描时就可能再次入库。
 
 ImmichGuard 让你继续用 Immich 自带的「重复项」功能。你选好要保留的照片，Guard 确认合并成功后，就把另一张移到扫描范围之外。**无需修改 Immich 源码，也不用给 Immich 写权限。**
+
+**[v1.3.0-rc.7 预览版](RELEASE.zh-CN.md)** 修正了安装时选错镜像的问题。合并大文件时减少了重复计算，备份仍逐份回读并核对 SHA-256。
 
 ![Immich 重复项页面，左边保留日落原图，右边舍弃 Trips 里的副本。](assets/duplicates.png)
 
@@ -101,7 +103,7 @@ Guard 先把两张照片和对应的 XMP 备份到独立救援盘，再向 Immic
 
 ## 不用自己的照片，先试一遍
 
-[下载预览版源码 ZIP](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4) 并解压。准备一台独立的 Linux AMD64 测试机，安装 Python 3.11 或更高版本、Docker Buildx 和支持 `!override` 的 Compose。在解压后的目录里运行以下命令。
+[下载预览版源码 ZIP](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.7) 并解压。准备一台独立的 Linux AMD64 测试机，安装 Python 3.11 或更高版本、Docker Buildx 和支持 `!override` 的 Compose。在解压后的目录里运行以下命令。
 
 ```sh
 python3 -IB tests/layout.py

@@ -2,7 +2,7 @@
 <h1 align="center">ImmichGuard</h1>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4">Download</a> · <a href="INSTALL.md">Install</a> · <a href="OPERATIONS.md">Restore</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.7">Download</a> · <a href="INSTALL.md">Install</a> · <a href="OPERATIONS.md">Restore</a>
 </p>
 
 **ImmichGuard keeps discarded duplicates from coming back when Immich rescans a read-only external library.**
@@ -10,6 +10,8 @@
 On a read-only mount, Immich can’t delete the file on disk. Even after you empty the trash, the copy is still in the folder Immich scans. The next scan can import it again.
 
 With ImmichGuard, you pick the photo to keep in Immich’s **Duplicates** view as usual. Once Guard confirms the merge, it moves the other file outside the scan path. **Immich keeps read-only access and runs unmodified.**
+
+**[v1.3.0-rc.7 preview](RELEASE.md)** fixes an image mismatch during setup. Large merges skip redundant hashing while every rescue copy still gets a full SHA-256 check.
 
 ![Immich’s Duplicates view with the original sunset marked Keep and the copy in Trips marked Trash](assets/duplicates.png)
 
@@ -101,7 +103,7 @@ Network filesystems, multiple storage roots, shared hosting, internal uploads, h
 
 ## Try it without your photos
 
-[Download and extract the source ZIP](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4). From the extracted directory, run these commands on a disposable Linux AMD64 host with Python 3.11+, Docker Buildx and Compose supporting `!override`.
+[Download and extract the source ZIP](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.7). From the extracted directory, run these commands on a disposable Linux AMD64 host with Python 3.11+, Docker Buildx and Compose supporting `!override`.
 
 ```sh
 python3 -IB tests/layout.py

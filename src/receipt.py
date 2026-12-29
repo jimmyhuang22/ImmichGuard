@@ -7,7 +7,7 @@ from store import require
 
 from protocol import SITES as sites
 
-def process(c,items,records=None,indexed=None,cut=lambda _:None):
+def process(c,items,records=None,indexed=None,cut=lambda _:None,dates=None):
     manifest=outbox.manifest(items)
     for item in items:
         site=item.key[0]
@@ -32,9 +32,12 @@ def process(c,items,records=None,indexed=None,cut=lambda _:None):
                 require(row['identity']==list(items[i-1].key))
                 p=Path('/stage')/row['file']
                 require(p.resolve(strict=True)==p and p.is_relative_to('/stage/'+items[i-1].key[0]))
-                result[i]=(p,row['sha'])
+                stamp=row.get('mtime_ns')
+                if 'mtime_ns' in row:
+                    require(type(stamp) is int and 0<stamp<2**63)
+                result[i]=(p,row['sha'],stamp)
             return result
-        phase=outbox.advance(c,path,items,verified,cut,indexed)
+        phase=outbox.advance(c,path,items,verified,cut,indexed,dates)
         return {'phase':phase,'needed':[]}
 
 if __name__=='__main__':
