@@ -1,14 +1,15 @@
 <p align="center"><img src="assets/logo.svg" width="72" height="72" alt=""></p>
+<h1 align="center">ImmichGuard</h1>
 
-# ImmichGuard
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4">Download</a> · <a href="INSTALL.md">Install</a> · <a href="OPERATIONS.md">Restore</a>
+</p>
 
-**Keep duplicates from coming back when Immich rescans a read-only external library.**
+**ImmichGuard keeps discarded duplicates from coming back when Immich rescans a read-only external library.**
 
-[简体中文](README.zh-CN.md) · [Download the preview](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4) · [Install](INSTALL.md) · [Restore a photo](OPERATIONS.md)
+On a read-only mount, Immich can’t delete the file on disk. Even after you empty the trash, the copy is still in the folder Immich scans. The next scan can import it again.
 
-A read-only mount protects your originals. It also leaves unwanted copies right where the next scan will find them.
-
-You still pick the photo to keep in Immich. ImmichGuard moves the other one out of the way.
+With ImmichGuard, you pick the photo to keep in Immich’s **Duplicates** view as usual. Once Guard confirms the merge, it moves the other file outside the scan path. **Immich keeps read-only access and runs unmodified.**
 
 ![Immich’s Duplicates view with the original sunset marked Keep and the copy in Trips marked Trash](assets/duplicates.png)
 
@@ -17,6 +18,13 @@ You still pick the photo to keep in Immich. ImmichGuard moves the other one out 
 Guard saves both images and their supported XMP sidecars to a separate rescue disk, then submits your choice to Immich. Once Guard verifies the result, the original on the left stays put. The copy on the right and its sidecar move to `hold/`, outside the library.
 
 **This uses more disk space.** You still have both images, plus the rescue copies. If you picked the wrong one, leave the trash intact and [restore the pair](OPERATIONS.md) before it expires.
+
+## How much memory and CPU does Guard use?
+
+The gateway sends photo views straight to Immich. Guard doesn’t run a second library scan.
+
+- **Idle usage.** In two samples on v1.2.0, the Guard container used about **28 MiB** of memory and **0.01% CPU** each time. This excludes the gateway and Immich.
+- **Current preview.** The [Compose file](deploy/standalone.yaml) limits Guard to one CPU and 256 MiB of memory. We haven’t measured peak usage during merges on rc.4.
 
 ## Before you install
 
@@ -36,9 +44,11 @@ Network filesystems, multiple storage roots, shared hosting, internal uploads, h
 </details>
 
 <details>
-<summary>How the gateway and storage fit together</summary>
+<summary>Gateway and storage diagram</summary>
 
 ![Browsing goes to Immich. Guard handles duplicate decisions and writes to rescue and quarantine.](assets/architecture.svg)
+
+[Open the full-size diagram (SVG)](https://raw.githubusercontent.com/jimmyhuang22/ImmichGuard/main/assets/architecture.svg)
 
 </details>
 

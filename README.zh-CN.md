@@ -1,14 +1,15 @@
 <p align="center"><img src="assets/logo.svg" width="72" height="72" alt=""></p>
+<h1 align="center">ImmichGuard</h1>
 
-# ImmichGuard
+<p align="center">
+  <a href="README.md">English</a> · <a href="https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4">下载</a> · <a href="INSTALL.md">安装</a> · <a href="OPERATIONS.md">恢复</a>
+</p>
 
-**清理过的重复照片，重扫只读外部图库时不再回来。**
+**ImmichGuard 用于只读挂载的 Immich 外部图库，防止合并时删掉的重复照片在重新扫描后又回到图库。**
 
-[English](README.md) · [下载预览版](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4) · [安装](INSTALL.md) · [恢复照片](OPERATIONS.md)
+只读挂载时，Immich 没有权限删除硬盘上的文件。即使清空回收站，副本仍在原来的文件夹里，下次扫描时就可能再次入库。
 
-只读挂载保护了原件，也留下了你不想保留的副本。只要副本还在扫描目录里，Immich 就可能再次导入它。
-
-你照常在 Immich 里选一张保留。ImmichGuard 会把另一张移出扫描目录。
+ImmichGuard 让你继续用 Immich 自带的「重复项」功能。你选好要保留的照片，Guard 确认合并成功后，就把另一张移到扫描范围之外。**无需修改 Immich 源码，也不用给 Immich 写权限。**
 
 ![Immich 重复项页面，左边保留日落原图，右边舍弃 Trips 里的副本。](assets/duplicates.png)
 
@@ -17,6 +18,13 @@
 Guard 先把两张照片和对应的 XMP 备份到独立救援盘，再向 Immich 提交你的选择。确认成功后，左边的原图留在原处，右边的副本和它的 XMP 移到图库外的 `hold/`。
 
 **这不会腾出磁盘空间。** 两张照片都还在，救援盘上也各有一份。选错了先别清空回收站，趁照片还没过期[恢复这一组](OPERATIONS.md)。
+
+## 占多少内存和 CPU？
+
+平时浏览照片，网关会把请求直接转给 Immich。Guard 无需自己扫描整个图库。
+
+- **空闲实测**　v1.2.0 的两次采样中，Guard 容器内存都在 **28 MiB** 左右，CPU 均为 **0.01%**。不含网关和 Immich。
+- **当前预览版**　[Compose 配置](deploy/standalone.yaml) 给 Guard 设的上限是 1 核 CPU、256 MiB 内存。rc.4 合并时的峰值尚未测量。
 
 ## 安装前先看这三点
 
@@ -39,6 +47,8 @@ Guard 先把两张照片和对应的 XMP 备份到独立救援盘，再向 Immic
 <summary>查看网关和存储架构图</summary>
 
 ![浏览请求交给 Immich，Guard 负责合并请求、保存救援副本和隔离文件。](assets/architecture.zh-CN.svg)
+
+[查看高清原图（SVG）](https://raw.githubusercontent.com/jimmyhuang22/ImmichGuard/main/assets/architecture.zh-CN.svg)
 
 </details>
 
