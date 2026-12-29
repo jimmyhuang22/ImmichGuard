@@ -21,10 +21,28 @@ Guard saves both images and their supported XMP sidecars to a separate rescue di
 
 ## How much memory and CPU does Guard use?
 
-The gateway sends photo views straight to Immich. Guard doesn’t run a second library scan.
+The gateway sends browsing requests straight to Immich. During a merge, Guard copies files, checks the result and moves discarded copies. Here’s what we measured with 70,000 small synthetic photos under AMD64 emulation.
 
-- **Idle usage.** In two samples on v1.2.0, the Guard container used about **28 MiB** of memory and **0.01% CPU** each time. This excludes the gateway and Immich.
-- **Current preview.** The [Compose file](deploy/standalone.yaml) limits Guard to one CPU and 256 MiB of memory. We haven’t measured peak usage during merges on rc.4.
+| Workload | Avg CPU | RAM median / peak |
+| --- | ---: | ---: |
+| Idle | 0.58% | 30.2 / 51.4 |
+| Browsing | 0.53% | 34.7 / 53.0 |
+| 500 pairs | 11.45% | 32.5 / 48.7 |
+
+**Guard v1.3.0-rc.4 container only.** CPU is a percentage of one core. RAM is the working set in MiB. The [default limits](deploy/standalone.yaml) are one CPU and 256 MiB.
+
+<details>
+<summary>How we measured</summary>
+
+We ran Linux AMD64 images under OrbStack translation on Apple Silicon with Immich 4.0.0 and Caddy. After a 10-pair warm-up, we measured three consecutive workloads.
+
+- Idle for two minutes. Both brief CPU spikes coincided with the once-a-minute container health check.
+- Browsing for two minutes with one list, one photo detail and one thumbnail request per second, 360 requests in total.
+- Merging 50 consecutive batches of 10 pairs in 57.0 seconds. All 500 pairs completed. We verified the kept files, quarantined files and rescue copies.
+
+The library used synthetic JPEGs of about 3.6 KiB on tmpfs, with an XMP sidecar for each photo in a pair. We preloaded the index and duplicate groups, so the run excludes scanning and duplicate detection. We calculated the working set as <code>memory.current</code> minus <code>inactive_file</code>. We sampled roughly every 250 ms and report the highest observed working set. Expect different results with larger files, physical disks or native AMD64 hardware.
+
+</details>
 
 ## Before you install
 
