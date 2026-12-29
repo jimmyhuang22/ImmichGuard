@@ -1,52 +1,50 @@
-<p align="center"><img src="assets/logo.svg" width="88" height="88" alt=""></p>
-<h1 align="center">ImmichGuard</h1>
+<p align="center"><img src="assets/logo.svg" width="72" height="72" alt=""></p>
 
-**让 Immich 重新扫描只读外部图库时，跳过你已经清理的重复照片。**
+# ImmichGuard
 
-[English](README.md) · [安装指南](INSTALL.md) · [恢复照片](OPERATIONS.md) · [首次发布说明](RELEASE.zh-CN.md) · [版本记录](CHANGELOG.md)
+**清理过的重复照片，重扫只读外部图库时不再回来。**
 
-你在 Immich 里挑好了一张照片，把另一张扔进回收站。过了几天，同一对照片又出现在重复项里。如果 Immich 只有读取权限，被丢弃的文件可能还在原来的目录里。
+[English](README.md) · [下载预览版](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4) · [安装](INSTALL.md) · [恢复照片](OPERATIONS.md)
 
-装好 ImmichGuard 后，你照常在 Immich 的**实用工具 → 重复项**里挑选照片。Guard 确认合并成功后，会把你舍弃的文件移出扫描目录。Immich 仍然只读挂载图库。
+只读挂载保护了原件，也留下了你不想保留的副本。只要副本还在扫描目录里，Immich 就可能再次导入它。
 
-![Immich 重复项页面，左边保留 Sunset-original.png，右边将 Sunset-copy.png 移入回收站](assets/duplicates.png)
+你照常在 Immich 里选一张保留。ImmichGuard 会把另一张移出扫描目录。
 
-*截图来自 Immich 4.0.0 的测试图库，两张日落图都是合成样图。你操作的仍是 Immich 自带的页面，Guard 在后台运行。*
+![Immich 重复项页面，左边保留日落原图，右边舍弃 Trips 里的副本。](assets/duplicates.png)
 
-## 另一张照片去哪了？
+## 点了「Trash 1」，另一张去哪了？
 
-图里的 `/external` 对应磁盘上的 `Photos/`。假设你想保留左边的原图，点击右上角的 **Trash 1**。
+Guard 先把两张照片和对应的 XMP 备份到独立救援盘，再向 Immich 提交你的选择。确认成功后，左边的原图留在原处，右边的副本和它的 XMP 移到图库外的 `hold/`。
 
-| 文件 | 处理结果 |
-| --- | --- |
-| `Photos/Sunset-original.png` | 留在原处。 |
-| `Photos/Trips/Sunset-copy.png` | 合并成功后移到与 `Photos/` 同级的 `hold/`，Immich 扫不到这里。 |
-| 两张照片及支持的 XMP 附属文件 | 提交合并前，Guard 先在另一套文件系统上保存副本和清单。 |
+**这不会腾出磁盘空间。** 两张照片都还在，救援盘上也各有一份。选错了先别清空回收站，趁照片还没过期[恢复这一组](OPERATIONS.md)。
 
-Guard 会核对 Immich 的响应和处理后的照片记录，再移动文件。每组操作都有一条记录。隔离文件和救援副本会占用空间，清理重复项后磁盘可用空间可能反而变少。
+## 安装前先看这三点
 
-> **选错了怎么办？** 先别清空回收站。暂停其他写入，在照片到期前按[恢复指南](OPERATIONS.md)操作。只在 Immich 里恢复记录，移走的文件不会自动回到原位。
+- Immich 只读挂载 `Photos/`。Guard 需要写权限，才能把文件移到同一个挂载点下的 `hold/`。
+- 所有客户端都要经过随附的网关。部分写入会受限。普通删除不会触发隔离。
+- 请另外备份图库和数据库。Guard 无法暂停回收站自动清理，也管不到其他程序重新下载的文件。
 
-## 合并请求和文件分别怎么走？
+当前预览版适合单人管理一个本地图库。独立安装验证环境为 Ubuntu 24.04、AMD64、Docker Compose 和 Immich 4.0.0。
 
-![Caddy 把合并交给 Guard。Guard 保存救援副本，核实 Immich 的结果后隔离文件。Immich 只读访问 Photos 目录。](assets/architecture.zh-CN.svg)
+<details>
+<summary>支持哪些照片、视频和 XMP？</summary>
 
-图中只画了浏览和合并。所有客户端都应经过同一个入口。Guard 也会检查部分删除与回收站请求，避免操作与未完成的作业冲突。
+支持 JPEG、PNG、WebP、AVIF、HEIC 和 GIF。XMP 文件名要保留照片扩展名，例如 `photo.jpg.xmp`。单独的静态照片不需要数据库凭据。视频支持 MOV、MP4 和 M4V。实况照片的图片和视频要在同一目录，去掉扩展名后同名。舍弃视频组件需要[额外的数据库只读检查](INSTALL.md)。
 
-## 适合我的图库吗？
+暂不支持网络文件系统、多个存储根目录、多人托管、Immich 内部上传、隐藏路径、编辑过或已堆叠的照片，以及其他程序同时修改文件的情况。原生手机 App 尚未验证。
 
-当前是候选版，适合一个人管理一套外部图库。独立安装在 Ubuntu 24.04、AMD64、Docker Compose 和 Immich 4.0.0 上做过验证。无需修改 Immich 源码或数据库结构。
+</details>
 
-- **存储**。图库放在本地磁盘的专用父目录下。Guard 需要移动文件的写权限。图库和 `hold/` 必须位于同一个挂载点，救援副本放在另一个文件系统。照片和数据库仍需独立备份。
-- **访问入口**。所有客户端都要经过 HTTPS 反向代理和随附的 Caddy 网关。绕过网关的合并不会被记录。部分不支持的写入会返回 403。
-- **文件格式**。支持 JPEG、PNG、WebP、AVIF、HEIC 和 GIF。XMP 采用 `photo.jpg.xmp` 命名。MOV、MP4、M4V 和实况照片有[额外要求](INSTALL.md)，舍弃视频组件前还需要只读查询数据库，核对是否有其他照片引用它。
-- **暂不支持**。网络文件系统、多个独立存储根目录、多人托管、Immich 内部上传、编辑过的照片、堆叠照片、隐藏路径及其他程序同时改写文件。原生手机 App 尚未验证。
+<details>
+<summary>查看网关和存储架构图</summary>
 
-Guard 只处理你在重复项页面明确提交的合并。它不会替你挑照片、接管普通删除、追溯安装前的操作、阻止其他程序再次下载文件，也不会暂停 Immich 自动清空回收站。
+![浏览请求交给 Immich，Guard 负责合并请求、保存救援副本和隔离文件。](assets/architecture.zh-CN.svg)
+
+</details>
 
 ## 不用自己的照片，先试一遍
 
-准备一台可丢弃的 Linux AMD64 测试机，安装 Python 3.11 或更高版本、Docker、Buildx 和支持 `!override` 的 Compose。在解压后的项目目录运行以下命令。测试使用合成文件和模拟的 Immich 接口，无需账号、挂载图库或开放端口。
+[下载预览版源码 ZIP](https://github.com/jimmyhuang22/ImmichGuard/releases/tag/v1.3.0-rc.4) 并解压。准备一台独立的 Linux AMD64 测试机，安装 Python 3.11 或更高版本、Docker Buildx 和支持 `!override` 的 Compose。在解压后的目录里运行以下命令。
 
 ```sh
 python3 -IB tests/layout.py
@@ -56,19 +54,8 @@ docker pull caddy:2.11.7-alpine
 python3 -IB tests/direct.py "local/immich-guard:$(cat VERSION)"
 ```
 
-## 第一次合并
+这次自测用合成文件和模拟的 Immich 接口，无需账号，也不用挂载图库。最后看到 `Standalone Caddy round trip and ledger checks passed` 就表示通过了。
 
-1. 按[安装指南](INSTALL.md)接入一套独立的 Immich **测试副本**。先预览挂载路径，确认与日常使用的图库和数据库完全分开。
-2. 打开**实用工具 → 重复项**，看清两张照片的路径，只处理一组测试照片。保留回收站里的文件。
-3. 回到测试实例的 Compose 目录，使用安装指南里定义的 `ig` 函数。找到状态为 `done` 的记录，用它的编号替换下面的 `JOB_UUID`。
+然后按[安装指南](INSTALL.md)接入测试副本，合并一组再重扫。保留的照片应该能打开，舍弃的那张不再出现。如果 `ig jobs` 显示 `review`，先[检查作业](OPERATIONS.md)，别重复提交。
 
-   ```sh
-   ig jobs
-   ig verify JOB_UUID
-   ```
-
-4. 重新扫描外部图库。保留的照片应能正常打开，舍弃的那张不会重新出现在时间线上。接入真实照片前，先[练习恢复](OPERATIONS.md)。如果记录显示 `review`，先核对现场，别重复提交。
-
----
-
-ImmichGuard 是独立的社区项目，与 Immich 官方团队无隶属关系。[MIT 许可证](LICENSE) · [参与开发](CONTRIBUTING.md) · [安全与隐私](SECURITY.md)
+ImmichGuard 由社区独立维护，与 Immich 官方团队无隶属关系。[MIT 许可证](LICENSE) · [参与开发](CONTRIBUTING.md) · [安全与隐私](SECURITY.md) · [版本记录](CHANGELOG.md)
