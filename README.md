@@ -31,8 +31,10 @@ The gateway sends browsing requests straight to Immich. During a merge, Guard co
 
 **Guard v1.3.0-rc.4 container only.** CPU is a percentage of one core. RAM is the working set in MiB. The [default limits](deploy/standalone.yaml) are one CPU and 256 MiB.
 
+**Start with the default 256 MiB.** In a separate test with two physical drives, raising the limit to 512 MiB didn’t speed up merges for any of the three media types.
+
 <details>
-<summary>How we measured</summary>
+<summary>How we tested small JPEGs</summary>
 
 We ran Linux AMD64 images under OrbStack translation on Apple Silicon with Immich 4.0.0 and Caddy. After a 10-pair warm-up, we measured three consecutive workloads.
 
@@ -41,6 +43,33 @@ We ran Linux AMD64 images under OrbStack translation on Apple Silicon with Immic
 - Merging 50 consecutive batches of 10 pairs in 57.0 seconds. All 500 pairs completed. We verified the kept files, quarantined files and rescue copies.
 
 The library used synthetic JPEGs of about 3.6 KiB on tmpfs, with an XMP sidecar for each photo in a pair. We preloaded the index and duplicate groups, so the run excludes scanning and duplicate detection. We calculated the working set as <code>memory.current</code> minus <code>inactive_file</code>. We sampled roughly every 250 ms and report the highest observed working set. Expect different results with larger files, physical disks or native AMD64 hardware.
+
+</details>
+
+<details>
+<summary>Large files on disk · 256 MiB vs 512 MiB</summary>
+
+We merged 30 pairs per media type in batches of five. Each cell shows total time and average CPU (100% = one core).
+
+| Media | 256 MiB | 512 MiB |
+| --- | ---: | ---: |
+| JPEG | 29.3 s · 89.1% | 29.7 s · 88.6% |
+| 4K video | 90.8 s · 95.9% | 96.1 s · 94.2% |
+| Live Photo | 25.9 s · 84.2% | 30.1 s · 77.5% |
+
+Working set in MiB, shown as median / sampled peak.
+
+| Media | 256 MiB | 512 MiB |
+| --- | ---: | ---: |
+| JPEG | 72.8 / 73.7 | 107.6 / 350.0 |
+| 4K video | 40.9 / 256.0 | 42.6 / 511.5 |
+| Live Photo | 100.6 / 114.7 | 68.8 / 218.6 |
+
+File cache used available memory at both limits. The working set includes active file cache. During 4K merges, anonymous memory peaked at 48.5 and 47.6 MiB respectively. Sampled swap peaked at 33.5 and 34.5 MiB.
+
+Both runs used the same synthetic files and 70,000 preloaded media records. Each pair included XMP sidecars. We tested 17.9 MiB JPEGs, 10-second H.264 clips (58.4 MiB each) and Live Photos (a 12 MP JPEG plus a three-second MOV, 14.2 MiB combined). The library was on an external drive and rescue copies went to the internal drive.
+
+We ran AMD64 images of Guard rc.4, Immich 4.0.0 and Caddy under OrbStack translation on Apple Silicon. Guard had one CPU and 256 MiB of swap at both limits. We warmed up with one pair of each type and sampled every 100 ms. File hashes and Live Photo links checked out in both runs, with no restarts or out-of-memory kills. We ran 256 MiB first and 512 MiB second, once each. Caching and system load may have affected timing.
 
 </details>
 
